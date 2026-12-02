@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calendário do Semestre — seu plano de aula vira calendário</title>
+<meta name="description" content="Envie o PDF ou uma foto do plano de aula e tenha aulas, provas, trabalhos e exames no seu calendário — com lembretes, notas e exportação.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  /* ── Reset ─────────────────────────────────────────── */
+  *,*::before,*::after{box-sizing:border-box}
+  html,body,h1,h2,h3,p,ul,ol{margin:0;padding:0}
+  ul,ol{list-style:none}
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+  img,svg{display:block}
+
+  /* ── Tokens ────────────────────────────────────────── */
+  :root{
+    --bg:#FAF9F5;
+    --ink:#111114;
+    --muted:#6B6B76;
+    --line:#E7E4DC;
+    --card:#FFFFFF;
+    --pop:#FF5C35;
+    --radius:20px;
+  }
+
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+  body{
+    font-family:'Inter',system-ui,-apple-system,sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  .container{max-width:1120px;margin:0 auto;padding:0 24px}
+
+  /* ── Nav ───────────────────────────────────────────── */
+  .nav{
+    position:sticky;top:0;z-index:50;
+    background:rgba(250,249,245,.78);
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid rgba(231,228,220,.7);
+  }
+  .nav-inner{
+    max-width:1120px;margin:0 auto;padding:14px 24px;
+    display:flex;align-items:center;justify-content:space-between;gap:24px;
+  }
+  .brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:.95rem;letter-spacing:-.01em}
+  .brand-mark{
+    width:28px;height:28px;border-radius:9px;
+    background:var(--ink);color:var(--bg);
+    display:grid;place-items:center;flex:none;
+  }
+  .nav-links{display:flex;gap:28px;font-size:.9rem;color:var(--muted)}
+  .nav-links a{transition:color .2s}
+  .nav-links a:hover{color:var(--ink)}
+
+  /* ── Buttons ───────────────────────────────────────── */
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:13px 24px;border-radius:999px;
+    font-size:.925rem;font-weight:500;letter-spacing:-.01em;
+    transition:transform .18s ease,box-shadow .25s ease,background .2s;
+    white-space:nowrap;
+  }
+  .btn-primary{background:var(--ink);color:var(--bg)}
+  .btn-primary:hover{transform:translateY(-1px);box-shadow:0 8px 24px -10px rgba(0,0,0,.5)}
+  .btn-ghost{border:1px solid var(--line);color:var(--ink);background:transparent}
+  .btn-ghost:hover{border-color:#cfcabc;background:#fff}
+  .btn-sm{padding:9px 18px;font-size:.85rem}
+  .btn-invert{background:var(--bg);color:var(--ink)}
+  .btn-invert:hover{transform:translateY(-1px);box-shadow:0 10px 30px -12px rgba(0,0,0,.6)}
+
+  /* ── Hero ──────────────────────────────────────────── */
+  .hero{padding:72px 0 96px;position:relative}
+  .hero::before{
+    content:"";position:absolute;inset:0 0 auto 0;height:520px;
+    background:radial-gradient(60% 100% at 50% 0%,rgba(255,92,53,.07),transparent 70%);
+    pointer-events:none;
+  }
+  .hero-inner{position:relative;text-align:center;max-width:780px;margin:0 auto}
+  .pill{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:6px 14px;border-radius:999px;
+    background:#fff;border:1px solid var(--line);
+    font-size:.78rem;font-weight:500;color:var(--muted);
+    letter-spacing:.01em;
+  }
+  .pill-dot{width:6px;height:6px;border-radius:50%;background:var(--pop)}
+  h1{
+    margin-top:28px;
+    font-size:clamp(2.6rem,6.4vw,4.6rem);
+    font-weight:600;line-height:1.02;letter-spacing:-.035em;
+  }
+  h1 em{
+    font-family:'Instrument Serif',Georgia,serif;
+    font-style:italic;font-weight:400;
+    letter-spacing:-.02em;
+  }
+  .lead{
+    margin:26px auto 0;max-width:600px;
+    font-size:1.075rem;color:var(--muted);line-height:1.65;
+  }
+  .cta-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:34px}
+  .fine{margin-top:18px;font-size:.8rem;color:#9a9a9a;letter-spacing:.01em}
+
+  /* ── Preview mockup ────────────────────────────────── */
+  .preview-wrap{position:relative;max-width:560px;margin:64px auto 0}
+  .preview{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:0 1px 2px rgba(0,0,0,.04),0 32px 64px -32px rgba(0,0,0,.18);
+    overflow:hidden;
+  }
+  .preview-head{
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
+    padding:16px 20px;border-bottom:1px solid var(--line);
+  }
+  .file{display:flex;align-items:center;gap:12px;min-width:0}
+  .file-icon{
+    width:34px;height:34px;border-radius:9px;flex:none;
+    background:#FDF0EC;color:var(--pop);
+    display:grid;place-items:center;
+  }
+  .file strong{display:block;font-size:.855rem;font-weight:600;letter-spacing:-.01em}
+  .file span{display:block;font-size:.75rem;color:var(--muted)}
+  .tag-ok{
+    font-size:.7rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;
+    color:#0B7A46;background:#E6F6ED;padding:5px 10px;border-radius:999px;flex:none;
+  }
+  .rows{padding:6px 0}
+  .rows li{
+    display:grid;grid-template-columns:60px 74px 1fr;align-items:center;gap:12px;
+    padding:11px 20px;font-size:.85rem;
+  }
+  .rows li + li{border-top:1px solid #F3F1EC}
+  .date{color:var(--muted);font-variant-numeric:tabular-nums;font-size:.8rem}
+  .badge{
+    font-size:.68rem;font-weight:600;letter-spacing:.02em;
+    padding:4px 8px;border-radius:6px;text-align:center;
+  }
+  .badge.aula{background:#EEF1FF;color:#4B4FD6}
+  .badge.prova{background:#FDECEC;color:#C93B3B}
+  .badge.trab{background:#FFF6E5;color:#B4770A}
+  .badge.exame{background:#F3EDFF;color:#7B44D6}
+  .title{color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .preview-foot{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:14px 20px;border-top:1px solid var(--line);background:#FCFBF8;
+    font-size:.78rem;color:var(--muted);
+  }
+  .mini-btn{
+    background:var(--ink);color:var(--bg);
+    padding:8px 16px;border-radius:999px;font-size:.78rem;font-weight:500;
+  }
+  .float-chip{
+    position:absolute;top:-18px;right:-14px;
+    background:#fff;border:1px solid var(--line);
+    border-radius:12px;padding:10px 14px;
+    font-size:.75rem;font-weight:500;
+    box-shadow:0 12px 30px -14px rgba(0,0,0,.2);
+    display:flex;align-items:center;gap:8px;
+    animation:floaty 5s ease-in-out infinite;
+  }
+  .float-chip svg{color:#0B7A46}
+  @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+
+  /* ── Sections ──────────────────────────────────────── */
+  section{padding:96px 0}
+  .section-head{max-width:640px;margin-bottom:52px}
+  .eyebrow{
+    display:inline-block;font-size:.75rem;font-weight:600;
+    letter-spacing:.12em;text-transform:uppercase;color:var(--pop);
+    margin-bottom:14px;
+  }
+  h2{
+    font-size:clamp(1.75rem,3.6vw,2.6rem);
+    font-weight:600;line-height:1.1;letter-spacing:-.03em;
+  }
+  .section-head p{margin-top:16px;color:var(--muted);font-size:1rem}
+
+  /* ── Steps ─────────────────────────────────────────── */
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:40px}
+  .steps li{border-top:1px solid var(--ink);padding-top:22px}
+  .step-n{
+    font-size:.75rem;font-weight:600;letter-spacing:.1em;
+    color:var(--muted);display:block;margin-bottom:14px;
+  }
+  .steps h3{font-size:1.1rem;font-weight:600;letter-spacing:-.02em;margin-bottom:8px}
+  .steps p{font-size:.925rem;color:var(--muted)}
+
+  /* ── Features grid ─────────────────────────────────── */
+  .features{
+    display:grid;grid-template-columns:repeat(3,1fr);
+    gap:1px;background:var(--line);
+    border:1px solid var(--line);border-radius:22px;overflow:hidden;
+  }
+  .feature{background:var(--card);padding:32px 28px;transition:background .25s}
+  .feature:hover{background:#FDFCF9}
+  .ficon{
+    width:38px;height:38px;border-radius:11px;
+    background:#F4F2EC;color:var(--ink);
+    display:grid;place-items:center;margin-bottom:18px;
+  }
+  .feature h3{font-size:1rem;font-weight:600;letter-spacing:-.015em;margin-bottom:8px}
+  .feature p{font-size:.9rem;color:var(--muted);line-height:1.6}
+  .footnote{
+    margin-top:24px;font-size:.82rem;color:#9a9a9a;
+    display:flex;align-items:center;gap:8px;
+  }
+  .footnote::before{content:"";width:14px;height:1px;background:#cfcabc}
+
+  /* ── Stack strip ───────────────────────────────────── */
+  .stack{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:34px 0}
+  .stack-inner{
+    display:flex;flex-wrap:wrap;align-items:center;justify-content:center;
+    gap:14px 34px;font-size:.85rem;color:var(--muted);letter-spacing:.01em;
+  }
+  .stack-inner strong{color:var(--ink);font-weight:600}
+  .sep{width:3px;height:3px;border-radius:50%;background:#cfcabc}
+
+  /* ── CTA ───────────────────────────────────────────── */
+  .cta-box{
+    background:var(--ink);color:var(--bg);
+    border-radius:28px;padding:76px 32px;text-align:center;
+    position:relative;overflow:hidden;
+  }
+  .cta-box::after{
+    content:"";position:absolute;inset:auto -20% -60% -20%;height:60%;
+    background:radial-gradient(50% 100% at 50% 100%,rgba(255,92,53,.28),transparent 70%);
+    pointer-events:none;
+  }
+  .cta-box h2{position:relative;color:var(--bg)}
+  .cta-box p{
+    position:relative;margin:18px auto 32px;max-width:480px;
+    color:#B7B7BE;font-size:1rem;
+  }
+  .cta-box .btn{position:relative}
+
+  /* ── Footer ────────────────────────────────────────── */
+  footer{padding:48px 0 56px;border-top:1px solid var(--line)}
+  .foot-inner{
+    display:flex;align-items:center;justify-content:space-between;
+    gap:24px;flex-wrap:wrap;
+    font-size:.82rem;color:var(--muted);
+  }
+  .foot-links{display:flex;gap:22px}
+  .foot-links a:hover{color:var(--ink)}
+
+  /* ── Reveal ────────────────────────────────────────── */
+  .reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+  .reveal.in{opacity:1;transform:none}
+
+  /* ── Responsive ────────────────────────────────────── */
+  @media (max-width:860px){
+    .nav-links{display:none}
+    .features{grid-template-columns:1fr 1fr}
+    .steps{grid-template-columns:1fr;gap:32px}
+  }
+  @media (max-width:560px){
+    section{padding:72px 0}
+    .hero{padding:52px 0 72px}
+    .features{grid-template-columns:1fr}
+    .float-chip{display:none}
+    .rows li{grid-template-columns:54px 68px 1fr;gap:10px;padding:11px 16px;font-size:.8rem}
+    .cta-box{padding:56px 24px}
+    .foot-inner{flex-direction:column;align-items:flex-start}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important}
+    .reveal{opacity:1;transform:none}
+  }
+</style>
+</head>
+<body>
+
+<!-- ══ NAV ══════════════════════════════════════════════ -->
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="#">
+      <span class="brand-mark">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <rect x="3" y="5" width="18" height="16" rx="3"/>
+          <path d="M3 10h18M8 3v4M16 3v4"/>
+        </svg>
+      </span>
+      Calendário do Semestre
+    </a>
+    <div class="nav-links">
+      <a href="#como-funciona">Como funciona</a>
+      <a href="#recursos">Recursos</a>
+      <a href="#stack">Stack</a>
+    </div>
+    <a class="btn btn-primary btn-sm" href="#">Começar</a>
+  </div>
+</nav>
+
+<!-- ══ HERO ═════════════════════════════════════════════ -->
+<header class="hero">
+  <div class="container">
+    <div class="hero-inner">
+      <span class="pill"><span class="pill-dot"></span>MERN · OCR + IA · código aberto</span>
+
+      <h1>Seu plano de aula<br>vira <em>calendário</em>.</h1>
+
+      <p class="lead">
+        Envie o PDF — ou só uma foto — e aulas, provas, trabalhos e exames
+        entram direto no seu calendário. Várias disciplinas, lembretes,
+        notas e exportação. Feito para quem tem semestre cheio.
+      </p>
+
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#">Começar agora</a>
+        <a class="btn btn-ghost" href="#como-funciona">Ver como funciona</a>
+      </div>
+
+      <p class="fine">Grátis · Instalável como app · Funciona offline</p>
+    </div>
+
+    <div class="preview-wrap reveal">
+      <div class="float-chip">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 6 9 17l-5-5"/>
+        </svg>
+        32 datas encontradas
+      </div>
+
+      <div class="preview">
+        <div class="preview-head">
+          <div class="file">
+            <span class="file-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 3v5h5"/>
+                <path d="M19 8v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7z"/>
+              </svg>
+            </span>
+            <div>
+              <strong>plano-de-aula.pdf</strong>
+              <span>lido com OCR · pré-visualização</span>
+            </div>
+          </div>
+          <span class="tag-ok">Prévia</span>
+        </div>
+
+        <ul class="rows">
+          <li><span class="date">05/03</span><span class="badge aula">Aula</span><span class="title">Introdução à disciplina</span></li>
+          <li><span class="date">12/03</span><span class="badge aula">Aula</span><span class="title">Sistemas lineares</span></li>
+          <li><span class="date">19/03</span><span class="badge prova">Prova</span><span class="title">P1 — unidades 1 e 2</span></li>
+          <li><span class="date">26/03</span><span class="badge trab">Trabalho</span><span class="title">Relatório de laboratório</span></li>
+          <li><span class="date">02/04</span><span class="badge exame">Exame</span><span class="title">Avaliação substitutiva</span></li>
+        </ul>
+
+        <div class="preview-foot">
+          <span>5 de 32 eventos · revise antes de salvar</span>
+          <button class="mini-btn">Salvar tudo</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ══ COMO FUNCIONA ════════════════════════════════════ -->
+<section id="como-funciona">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Como funciona</span>
+      <h2>Três passos. Nada de digitar tudo à mão.</h2>
+      <p>O app lê o documento, encontra as datas e classifica cada evento. Você só confere e salva.</p>
+    </div>
+
+    <ol class="steps">
+      <li class="reveal">
+        <span class="step-n">01</span>
+        <h3>Envie</h3>
+        <p>PDF com texto, PDF escaneado ou foto. Até 10 arquivos de uma vez — cada um vira uma aba na prévia.</p>
+      </li>
+      <li class="reveal">
+        <span class="step-n">02</span>
+        <h3>Revise</h3>
+        <p>Ajuste título, data ou tipo de qualquer evento. O app avisa sobre feriados, aulas faltando e notas que não fecham 10.</p>
+      </li>
+      <li class="reveal">
+        <span class="step-n">03</span>
+        <h3>Pronto</h3>
+        <p>Cada disciplina com sua cor. Lembretes por e-mail, calculadora de notas, exportação .ics e link de compartilhamento.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- ══ RECURSOS ═════════════════════════════════════════ -->
+<section id="recursos" style="padding-top:0">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Recursos</span>
+      <h2>Tudo o que o semestre pede.</h2>
+    </div>
+
+    <div class="features reveal">
+      <article class="feature">
+        <div class="ficon">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 3v5h5"/><path d="M19 8v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7z"/>
+          </svg>
+        </div>
+        <h3>Lê PDF, scan e foto</h3>
+        <p>Texto direto ou OCR com Tesseract. Em documentos escaneados o app testa dois modos e fica com o melhor resultado.</p>
+      </article>
+
+      <article class="feature">
+        <div class="ficon">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>
+          </svg>
+        </div>
+        <h3>Pré-visualização editável</h3>
+        <p>Corrija qualquer data, título ou tipo antes de salvar. Ao reenviar, o app mostra o que é novo e o que saiu.</p>
+      </article>
+
+      <article class="feature">
+        <div class="ficon">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
+            <path d="M13.7 21a2 2 0 0 1-3.4 0"/>
+          </svg>
+        </div>
+        <h3>Avisos automáticos</h3>
+        <p>Feriado nacional, data em fim de semana, aula faltando na sequência ou notas que não somam 10 — tudo sinalizado.</p>
+      </article>
+
+      <article class="feature">
+        <div class="ficon">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/>
+          </svg>
+        </div>
+        <h3>Várias disciplinas</h3>
+        <p>Cada uma com cor própria. Mostre, oculte ou exclua, e filtre por tipo: aula, prova, trabalho, exame ou evento.</p>
+      </article>
+
+      <article class="feature">
+        <div class="ficon">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="3" width="16" height="18" rx="2"/>
+            <path d="M8 7h8"/>
+            <path d="M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/>
+          </svg>
+        </div>
+        <h3>Calculadora de notas</h3>
+        <p>Lance as notas que já tem e veja a média necessária nos itens que ainda faltam. Sem planilha, sem susto.</p>
+      </article>
+
+      <article class="feature">
+        <div class="ficon">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/>
+            <path d="m16 6-4-4-4 4"/><path d="M12 2v13"/>
+          </svg>
+        </div>
+        <h3>Exporta e compartilha</h3>
+        <p>Baixe .ics para Google Calendar, Outlook ou Apple. Ou envie um link de leitura — notas e observações ficam privadas.</p>
+      </article>
+    </div>
+
+    <p class="footnote reveal">OCR não é perfeito — sempre confira a pré-visualização, principalmente em fotos.</p>
+  </div>
+</section>
+
+<!-- ══ STACK ════════════════════════════════════════════ -->
+<div class="stack" id="stack">
+  <div class="container">
+    <div class="stack-inner">
+      <span><strong>MongoDB</strong></span><span class="sep"></span>
+      <span><strong>Express</strong></span><span class="sep"></span>
+      <span><strong>React</strong></span><span class="sep"></span>
+      <span><strong>Node.js</strong></span><span class="sep"></span>
+      <span>Tesseract OCR</span><span class="sep"></span>
+      <span>PWA</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══ CTA ══════════════════════════════════════════════ -->
+<section>
+  <div class="container">
+    <div class="cta-box reveal">
+      <h2>Menos planilha.<br>Mais semestre.</h2>
+      <p>Suba o plano de aula e veja o semestre inteiro no calendário em menos de um minuto.</p>
+      <a class="btn btn-invert" href="#">Começar agora</a>
+    </div>
+  </div>
+</section>
+
+<!-- ══ FOOTER ═══════════════════════════════════════════ -->
+<footer>
+  <div class="container">
+    <div class="foot-inner">
+      <span>© 2025 Calendário do Semestre</span>
+      <div class="foot-links">
+        <a href="#">GitHub</a>
+        <a href="#">Documentação</a>
+        <a href="#">Licença</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (e.isIntersecting) {
+        e.target.classList.add('in');
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+  document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+</script>
+
+</body>
+</html>
